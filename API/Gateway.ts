@@ -16,29 +16,40 @@ function testRoundRobin(): string {
 }
 
 async function sendToServer(path: string, method = "GET", body?: unknown) {
-  const target = testRoundRobin();
-  const url = target + path;
+  // ★ เพิ่มใหม่: วนลองได้สูงสุดเท่าจำนวนเซิร์ฟเวอร์ (3 ครั้ง)
+  for (let attempt = 0; attempt < threeServer.length; attempt++) {
+    const target = testRoundRobin();
+    const url = target + path;
 
-  const response = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
 
-  const data = await response.json();
-  return { target, status: response.status, data };
+      const data = await response.json();
+
+      console.log(`[OK] ${target}`);
+      return { target, status: response.status, data };
+    } catch (error) {
+      console.error(`[DOWN] ${target} error ${(error as Error).message}`);
+
+      // ★ เพิ่มใหม่: ไม่ throw แล้ว ปล่อยให้ลูปวนไปลองตัวถัดไป
+    }
+  }
+
+  // ★ เพิ่มใหม่: ลองครบทุกตัวแล้วยังพังหมด ค่อยโยน error ให้ route ตอบ 502
+  throw new Error("ALL_SERVERS_DOWN");
 }
-
 
 // ---------- olo API ----------
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req:Request,res:Response) =>{
-    res.json({
-        message:"Gatway"
-    });  
+app.get("/", (req: Request, res: Response) => {
+  res.json({ message: "Gatway" });
 });
 
 app.post("/users", async (req: Request, res: Response) => {
