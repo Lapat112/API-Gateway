@@ -52,6 +52,7 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Gatway" });
 });
 
+
 app.post("/users", async (req: Request, res: Response) => {
   try {
     const result = await sendToServer("/users", "POST", req.body);
@@ -62,4 +63,4 @@ app.post("/users", async (req: Request, res: Response) => {
   }
 });
 
-app.listen(8000, () => console.log("Gateway running on port 8000"));
+app.listen(8005, () => console.log("Gateway running on port 8005"));

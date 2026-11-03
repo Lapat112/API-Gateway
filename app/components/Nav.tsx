@@ -5,7 +5,7 @@ function Nav() {
   return (
     <nav className='flex gap-4 border-b p-4'>
         
-        <Link href="/olopage" >Home</Link>
+        <Link href="/olopage" >Test</Link>
     </nav>
   )
 }

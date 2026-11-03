@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "API/test.js"  ],
+, "API OFFLINE/test.js"  ],
   "exclude": ["node_modules"]
 }
