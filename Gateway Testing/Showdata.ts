@@ -1,14 +1,7 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
-import { Pool } from "pg";
 
-export const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "postgres",
-  password: "lapat2545",
-  port: 5432,
-});
+
 const app = express();
 
 
@@ -24,6 +17,64 @@ app.get("/", (req, res) => {
 });
 
 
+// ตัวเทสสำหรับเอาไว้ยิงข้อมูลผ่า่น postman และข้อมูลจะออกใน /input ข้่างล่างสุด
+app.post("/Shoot",async (req: Request, res: Response) => {
+
+   
+    console.log("content-type:", req.headers["content-type"]);
+    console.log("body:", req.body);
+
+
+
+    const result =  req.body ;
+   
+
+    console.log("validation result:", result);
+
+    try {
+
+        const response = await fetch("http://localhost:8001/Creerhub/Upload/C_W", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(result)
+        });
+
+        console.log("backend status:", response.status);
+
+        if (!response.ok) {
+            return res.status(response.status).json({
+                message: "Backend Error",
+                status: response.status
+            });
+        }
+
+        const backend = await response.json();
+
+        res.json({
+            message: "SE_API",
+            result,
+            backend
+        });
+
+    } catch (error) {
+
+        console.error("Forward Error:", error);
+
+        res.status(502).json({
+            message: "Cannot connect to backend",
+            error: error instanceof Error ? error.message : "Unknown Error"
+        });
+
+    }
+});
+
+
+
+
+
+//**   This test will get data from  API Gateway and display the verified information.**//
 app.post("/getinput", (req: Request, res: Response) => {
 
     console.log("=== [7023] RECEIVED ===");
@@ -39,6 +90,8 @@ app.post("/getinput", (req: Request, res: Response) => {
 
 });
 
+
+//*  show test */
 app.get("/input", (req: Request, res: Response) => {
 
     console.log("=== [7023] GET /input ===");

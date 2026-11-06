@@ -1,17 +1,54 @@
-import { dataStore } from "./DataStore";
+
+import { dataStore } from "../../DataStore";
 
 export function Validation_Upload() {
 
     const data = dataStore.CreerhubUpload;
+    const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.]*$/u;
 
     // กัน crash ถ้ายังไม่มีข้อมูล
     if (!data || typeof data !== "object") {
         return {
+            XSS: "fail",
             FullName: "0", Profes: "0", Email: "0", Phon: "0", Bio: "0",
             jobName: "0", jobLocation: "0", jobType: "0",
             salary: "0", jobSkill: "0", userId: "0"
         };
     }
+
+    // XSS Validation
+    function checkData(value: any): boolean {
+
+        if (typeof value === "string") {
+            return ALLOWED_REGEX.test(value);
+        }
+
+        if (typeof value === "object" && value !== null) {
+            return Object.values(value).every(item => checkData(item));
+        }
+
+        if (
+            typeof value === "number" ||
+            typeof value === "boolean" ||
+            value === null
+        ) {
+            return true;
+        }
+
+        return false;
+    }
+
+    // ถ้า XSS ไม่ผ่าน ให้หยุด ไม่ตรวจ Datatype
+    if (!checkData(data)) {
+        return {
+            XSS: "fail",
+            FullName: "0", Profes: "0", Email: "0", Phon: "0", Bio: "0",
+            jobName: "0", jobLocation: "0", jobType: "0",
+            salary: "0", jobSkill: "0", userId: "0"
+        };
+    }
+
+    const XSS = "pass";
 
     let FullName: string;
     let Profes: string;
@@ -92,6 +129,7 @@ export function Validation_Upload() {
     }
 
     return {
+        XSS,
         FullName,
         Profes,
         Email,
@@ -106,9 +144,6 @@ export function Validation_Upload() {
     };
 }
 
+export function Validation_Register() {
 
-
-
-export function  Validation_Register (){
-    
 }
