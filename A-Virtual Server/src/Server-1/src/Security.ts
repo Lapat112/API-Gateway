@@ -1,10 +1,9 @@
-
 import { dataStore } from "../../DataStore";
 
 export function Validation_Upload() {
 
     const data = dataStore.CreerhubUpload;
-    const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.]*$/u;
+    const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.-]*$/u;
 
     // กัน crash ถ้ายังไม่มีข้อมูล
     if (!data || typeof data !== "object") {
@@ -12,7 +11,8 @@ export function Validation_Upload() {
             XSS: "fail",
             FullName: "0", Profes: "0", Email: "0", Phon: "0", Bio: "0",
             jobName: "0", jobLocation: "0", jobType: "0",
-            salary: "0", jobSkill: "0", userId: "0"
+            salary: "0", jobSkill: "0",
+       
         };
     }
 
@@ -38,13 +38,17 @@ export function Validation_Upload() {
         return false;
     }
 
+    // ไม่ตรวจ userId
+    const { userId, ...validationData } = data;
+
     // ถ้า XSS ไม่ผ่าน ให้หยุด ไม่ตรวจ Datatype
-    if (!checkData(data)) {
+    if (!checkData(validationData)) {
         return {
             XSS: "fail",
             FullName: "0", Profes: "0", Email: "0", Phon: "0", Bio: "0",
             jobName: "0", jobLocation: "0", jobType: "0",
-            salary: "0", jobSkill: "0", userId: "0"
+            salary: "0", jobSkill: "0",
+           
         };
     }
 
@@ -60,7 +64,6 @@ export function Validation_Upload() {
     let jobType: string;
     let salary: string;
     let jobSkill: string;
-    let userId: string;
 
     if (typeof data.FullName === "string") {
         FullName = "1";
@@ -80,12 +83,11 @@ export function Validation_Upload() {
         Email = "0";
     }
 
-    if (Number.isFinite(data.Phon)) {
+    if (typeof data.Phon === "string" && /^[0-9]+$/.test(data.Phon)) {
         Phon = "1";
     } else {
         Phon = "0";
     }
-
     if (typeof data.Bio === "string") {
         Bio = "1";
     } else {
@@ -110,7 +112,7 @@ export function Validation_Upload() {
         jobType = "0";
     }
 
-    if (Number.isFinite(data.salary)) {
+     if (typeof data.salary === "string" && /^[0-9]+$/.test(data.salary)) {
         salary = "1";
     } else {
         salary = "0";
@@ -122,26 +124,56 @@ export function Validation_Upload() {
         jobSkill = "0";
     }
 
-    if (Number.isInteger(data.userId)) {
-        userId = "1";
-    } else {
-        userId = "0";
-    }
+ // ตรวจสอบว่าทุก Field ผ่านหรือไม่
+    const isValid =
+        XSS === "pass" &&
+        FullName === "1" &&
+        Profes === "1" &&
+        Email === "1" &&
+        Phon === "1" &&
+        Bio === "1" &&
+        jobName === "1" &&
+        jobLocation === "1" &&
+        jobType === "1" &&
+        salary === "1" &&
+        jobSkill === "1";
 
-    return {
-        XSS,
-        FullName,
-        Profes,
-        Email,
-        Phon,
-        Bio,
-        jobName,
-        jobLocation,
-        jobType,
-        salary,
-        jobSkill,
-        userId
-    };
+    if (isValid) {
+
+        return {
+            XSS,
+            Status: "success",
+            RawData: validationData,
+            FullName,
+            Profes,
+            Email,
+            Phon,
+            Bio,
+            jobName,
+            jobLocation,
+            jobType,
+            salary,
+            jobSkill
+        };
+
+    } else {
+
+        return {
+            XSS,
+            Status: "fail",
+            RawData: validationData,
+            FullName,
+            Profes,
+            Email,
+            Phon,
+            Bio,
+            jobName,
+            jobLocation,
+            jobType,
+            salary,
+            jobSkill
+        };
+    }
 }
 
 export function Validation_Register() {

@@ -8,11 +8,7 @@ import helmet from "helmet";
 
 const app = express();
 
-app.use(cors({
-    origin: [
-        "http://localhost:8000"
-    ]
-}));
+app.use(cors());
 app.use(helmet());
 app.use(express.json());
 
@@ -23,13 +19,10 @@ app.get("/", (req: Request, res: Response) => {
     });
 });
 
-// upload → validation → ส่งต่อไป 7023 (จบในครั้งเดียว)
+
 app.post("/Creerhub/Upload/C_W", RateLimit,async (req: Request, res: Response) => {
 
-    console.log("=== [7001] UPLOAD ===");
-    console.log("content-type:", req.headers["content-type"]);
-    console.log("body:", req.body);
-
+    
     dataStore.CreerhubUpload = req.body;
 
     const result =  Validation_Upload ();
@@ -39,7 +32,7 @@ app.post("/Creerhub/Upload/C_W", RateLimit,async (req: Request, res: Response) =
 
     try {
 
-        const response = await fetch("http://localhost:9000/getinput", {
+        const response = await fetch("http://localhost:9500/getinput", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

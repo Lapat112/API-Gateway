@@ -1,6 +1,3 @@
-
-
-
 /*** Upload-zone ***/
 export const dataStore = {
     CreerhubUpload: null as any,
@@ -9,11 +6,3 @@ export const dataStore = {
 /*** END Upload-zone ***/
 
 
-
-
-
-
-
-/*** Register-zone ***/
-
-/*** END Register-zone ***/
