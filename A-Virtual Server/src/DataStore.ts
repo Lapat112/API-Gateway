@@ -5,4 +5,9 @@ export const dataStore = {
 };
 /*** END Upload-zone ***/
 
+export const FixdataStore = {
+    CreerhubUpload: null as any,
+    CreerhubResult: null as Record<string, string> | null
+};
+
 

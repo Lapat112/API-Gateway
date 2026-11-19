@@ -3,6 +3,7 @@ import { dataStore } from "../../DataStore";
 export function Validation_Upload() {
 
     const data = dataStore.CreerhubUpload;
+    
     const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.-]*$/u;
 
     // กัน crash ถ้ายังไม่มีข้อมูล
