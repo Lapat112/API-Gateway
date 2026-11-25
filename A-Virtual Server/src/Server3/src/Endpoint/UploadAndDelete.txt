@@ -1,0 +1,3 @@
+จะปรับ Routing  ใหม่โดยการเอา ENDPOINT ทุกอันสร้างไฟล์แยกเป็นของแต่ละฟีเจอร์และเอา
+
+I will revamp Routing by every Endpoint create file 
