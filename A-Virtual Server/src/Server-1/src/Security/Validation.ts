@@ -350,112 +350,120 @@ if (isValid) {
 
 
 
-/**SellProduct**/
+
+
+
+
+
+
+
+
+/********* SellProduct *********/
 export function Validation_SellProduct() {
+    const dataWhere = SellProduct.SellProductUpload;
+    const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.-]*$/u;
 
-  const dataWhere = SellProduct.SellProductUpload;
+    console.log("========== XSS CHECK START ==========");
+    console.log("SellProduct:", dataWhere);
 
-  const ALLOWED_REGEX = /^[\p{L}\p{M}0-9 @.-]*$/u;
+    // กัน crash ถ้ายังไม่มีข้อมูล
+    if (!dataWhere || typeof dataWhere !== "object") {
+        console.log("ERROR: dataWhere is invalid");
+        console.log("Type:", typeof dataWhere);
 
-  console.log("========== XSS CHECK START ==========");
-  console.log("ProductUpload:", dataWhere);
+        return {
+            XSS: "fail",
+            Name: "0",
+            QuantitySold: "0",
+            Profit: "0",
+            Day: "0"
+        };
+    }
 
-  // กัน crash ถ้ายังไม่มีข้อมูล
-  if (!dataWhere || typeof dataWhere !== "object") {
-    console.log("ERROR: dataWhere is invalid");
-    console.log("Type:", typeof dataWhere);
+    // XSS Validation
+    function checkData(value: any, key = "root"): boolean {
+        console.log("Checking:", key);
+        console.log("Value:", value);
+        console.log("Type:", typeof value);
+
+        if (typeof value === "string") {
+            // อนุญาต / เฉพาะ Field day
+            const result = key === "day"
+                ? /^\d{1,2}\/\d{1,2}\/\d{1,4}$/.test(value)
+                : ALLOWED_REGEX.test(value);
+
+            console.log("Regex Result:", result);
+
+            if (!result) {
+                console.log("XSS FAILED AT:", key);
+            }
+
+            return result;
+        }
+
+        if (typeof value === "object" && value !== null) {
+            return Object.entries(value).every(([itemKey, itemValue]) =>
+                checkData(itemValue, itemKey)
+            );
+        }
+
+        if (
+            typeof value === "number" ||
+            typeof value === "boolean" ||
+            value === null
+        ) {
+            console.log("Allowed Type:", key);
+            return true;
+        }
+
+        console.log("INVALID TYPE:", key);
+        return false;
+    }
+
+    // ตรวจสอบ XSS
+    const xssResult = checkData(dataWhere);
+
+    console.log("========== XSS RESULT ==========");
+    console.log("XSS:", xssResult);
+
+    // ถ้า XSS ไม่ผ่าน ให้หยุด ไม่ตรวจ Datatype
+    if (!xssResult) {
+        console.log("STOP: XSS Validation Failed");
+
+        return {
+            XSS: "fail",
+            Name: "0",
+            QuantitySold: "0",
+            Profit: "0",
+            Day: "0"
+        };
+    }
+
+    console.log("XSS Validation Passed");
+
+    const XSS = "pass";
+
+    // ตรวจ Datatype ของแต่ละ Field
+    const Name = typeof dataWhere.Name === "string" ? "1" : "0";
+    const QuantitySold = typeof dataWhere.quantitysold === "number" ? "1" : "0";
+    const Profit = typeof dataWhere.calculatedProfit === "number" ? "1" : "0";
+    const Day = typeof dataWhere.day === "string" ? "1" : "0";
+
+    // ตรวจสอบว่าทุก Field ผ่านหรือไม่
+    const isValid =
+        XSS === "pass" &&
+        Name === "1" &&
+        QuantitySold === "1" &&
+        Profit === "1" &&
+        Day === "1";
 
     return {
-      XSS: "fail",
-      Name: "0",
-      QuantitySold: "0",
-      Profit: "0",
-      Day: "0",
+        XSS,
+        Status: isValid ? "success" : "fail",
+        RawData: dataWhere,
+        Name,
+        QuantitySold,
+        Profit,
+        Day
     };
-  }
-
-  // XSS Validation
-  function checkData(value: any, key = "root"): boolean {
-
-    console.log("Checking:", key);
-    console.log("Value:", value);
-    console.log("Type:", typeof value);
-
-    if (typeof value === "string") {
-      const result = ALLOWED_REGEX.test(value);
-
-      console.log("Regex Result:", result);
-
-      if (!result) {
-        console.log("XSS FAILED AT:", key);
-      }
-
-      return result;
-    }
-
-    if (typeof value === "object" && value !== null) {
-      return Object.entries(value).every(([itemKey, itemValue]) =>
-        checkData(itemValue, itemKey)
-      );
-    }
-
-    if (
-      typeof value === "number" ||
-      typeof value === "boolean" ||
-      value === null
-    ) {
-      console.log("Allowed Type:", key);
-      return true;
-    }
-
-    console.log("INVALID TYPE:", key);
-    return false;
-  }
-
-  // ตรวจสอบ XSS
-  const xssResult = checkData(dataWhere);
-
-  console.log("========== XSS RESULT ==========");
-  console.log("XSS:", xssResult);
-
-  // ถ้า XSS ไม่ผ่าน ให้หยุด ไม่ตรวจ Datatype
-  if (!xssResult) {
-    console.log("STOP: XSS Validation Failed");
-
-    return {
-      XSS: "fail",
-      Name: "0",
-      QuantitySold: "0",
-      Profit: "0",
-      Day: "0",
-    };
-  }
-
-  console.log("XSS Validation Passed");
-
-  const XSS = "pass";
-
-  // ตรวจ Datatype ของแต่ละ field ("1" = ผ่าน, "0" = ไม่ผ่าน)
-  const Name = typeof dataWhere.Name === "string" ? "1" : "0";
-  const QuantitySold = typeof dataWhere.QuantitySold === "string" ? "1" : "0";
-  const Profit = typeof dataWhere.Profit === "string" ? "1" : "0";
-  const Day = typeof dataWhere.Day === "string" ? "1" : "0";
-
-  // ตรวจสอบว่าทุก Field ผ่านหรือไม่
-  const isValid =
-    XSS === "pass" &&
-    Name === "1" &&
-    QuantitySold === "1" &&
-    Profit === "1" &&
-    Day === "1";
-
-  return {
-    XSS,
-    Status: isValid ? "success" : "fail",
-    RawData: dataWhere,
-    Name,
-    QuantitySold,
-    Profit,
-    Day,
-  };
 }

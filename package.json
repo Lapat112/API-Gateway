@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+   "APIgateway": "concurrently \"npx tsx \\\"A-Virtual Server/src/Server-1/RoutingONE.ts\\\"\" \"npx tsx \\\"A-Virtual Server/src/Server-2/RoutingTWO.ts\\\"\" \"npx tsx \\\"A-Virtual Server/src/Server3/RoutingTHREE.ts\\\"\""
   },
   "dependencies": {
     "cors": "^2.8.6",
@@ -23,6 +24,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^10.0.7",
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "tailwindcss": "^4",

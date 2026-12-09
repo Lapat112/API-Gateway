@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import rateLimit from "express-rate-limit";
 import { dataStore , ProductStore ,SellProduct } from "../DataStore";
-import { Validation_ProductStore , Validation_Upload } from "../Server-1/src/Security/Security";
+import { Validation_ProductStore , Validation_Upload } from "../Server-1/src/Security/Validation";
 import {RateLimit} from "../Server-1/src/Security/Ratelimit"
 import cors from "cors";
 import helmet from "helmet";

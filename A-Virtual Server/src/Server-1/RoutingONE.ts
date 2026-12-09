@@ -1,16 +1,25 @@
 import express, { Request, Response } from "express";
 import rateLimit from "express-rate-limit";
-import { dataStore , ProductStore ,SellProduct } from "../DataStore";
-import { Validation_ProductStore , Validation_Upload } from "./src/Security/Security";
-import {RateLimit} from "./src/Security/Ratelimit"
+import { dataStore, ProductStore, SellProduct } from "../DataStore";
+import { Validation_ProductStore, Validation_Upload, Validation_SellProduct } from "./src/Security/Validation";
+import { RateLimit } from "./src/Security/Ratelimit";
 import cors from "cors";
 import helmet from "helmet";
+import RORouter from "./src/Endpoint/UploadAndDelete";
+import DashbordRouter from "./src/Endpoint/Get";
+
+
+
 
 const app = express();
+const router = express.Router();
+
 
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
+
+
 
 
 app.get("/", (req: Request, res: Response) => {
@@ -18,6 +27,19 @@ app.get("/", (req: Request, res: Response) => {
         message: "Gateway Running"
     });
 });
+
+
+
+app.use(RORouter);
+
+
+//This way
+app.use(DashbordRouter);
+
+
+
+
+
 
 
 /************************** CarrerHub **************************/
@@ -357,19 +379,13 @@ app.get("/Gateway/Product", async (req, res) => {
 /* Post zone */
 
 
+
 app.post("/Gateway/AddProduct", RateLimit, async (req: Request, res: Response) => {
-
-    // รับข้อมูลจาก Request
     ProductStore.ProductUpload = req.body;
-
-    // Validation
     const result = Validation_ProductStore();
-
     ProductStore.ProductResult = result;
-
     console.log("validation result:", result);
 
-    // หยุดถ้า Validation ไม่ผ่าน
     if (result.XSS !== "pass" || result.Status !== "success") {
         return res.status(400).json({
             message: "Validation Failed",
@@ -378,7 +394,6 @@ app.post("/Gateway/AddProduct", RateLimit, async (req: Request, res: Response) =
     }
 
     try {
-
         const response = await fetch("http://localhost:9500/AddProduct", {
             method: "POST",
             headers: {
@@ -389,33 +404,27 @@ app.post("/Gateway/AddProduct", RateLimit, async (req: Request, res: Response) =
 
         console.log("backend status:", response.status);
 
-        if (!response.ok) {
-            return res.status(response.status).json({
-                message: "Backend Error",
-                status: response.status
-            });
-        }
-
         const backend = await response.json();
 
-        res.json({
+        if (!response.ok) {
+            return res.status(response.status).json(backend);
+        }
+
+        return res.status(response.status).json({
             message: "SE_API",
             result,
             backend
         });
 
     } catch (error) {
-
         console.error("Forward Error:", error);
 
-        res.status(502).json({
+        return res.status(502).json({
             message: "Cannot connect to backend",
             error: error instanceof Error ? error.message : "Unknown Error"
         });
-
     }
 });
-
 
 
 
@@ -458,64 +467,60 @@ app.delete("/Creerhub/Product/:id", async (req: Request, res: Response) => {
 
 
 app.put("/Gateway/UpdateProduct/:id", RateLimit, async (req: Request, res: Response) => {
-
     // รับ ID
     const id = Number(req.params.id);
-
     if (!Number.isInteger(id) || id <= 0) {
         return res.status(400).json({ message: "Invalid Id" });
     }
 
     // รับข้อมูลจาก Request
-    ProductStore.ProductUpload = req.body;
+    SellProduct.SellProductUpload = req.body;
 
     // Validation
-    const result = Validation_ProductStore();
-    ProductStore.ProductResult = result;
+    const result = Validation_SellProduct();
+    SellProduct.SellProductResult = result;
 
     console.log("validation result:", result);
 
-    try {
+    // ตรวจสอบ Validation
+    if (result.XSS !== "pass" || result.Status !== "success") {
+        return res.status(400).json({
+            message: "Validation Failed",
+            result
+        });
+    }
 
+    try {
         const response = await fetch(`http://localhost:9500/Product/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(result)
+            body: JSON.stringify(result.RawData)
         });
 
         console.log("backend status:", response.status);
 
-        if (!response.ok) {
-            return res.status(response.status).json({
-                message: "Backend Error",
-                status: response.status
-            });
-        }
-
         const backend = await response.json();
 
-        res.json({
+        if (!response.ok) {
+            return res.status(response.status).json(backend);
+        }
+
+        return res.json({
             message: "SE_API",
             result,
             backend
         });
 
     } catch (error) {
-
         console.error("Forward Error:", error);
-
-        res.status(502).json({
+        return res.status(502).json({
             message: "Cannot connect to backend",
             error: error instanceof Error ? error.message : "Unknown Error"
         });
-
     }
 });
-
-
-
 
 
 
