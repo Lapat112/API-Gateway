@@ -122,14 +122,9 @@ npm run APIgateway
 
 The system starts all three Gateway Instances through the Script defined in `package.json`.
 
-**Run Next.js**
+## Run Next.js
 ```bash
 npm run dev
-```
-
-**Run Nginx**
-```bash
-start nginx
 ```
 
 ## Nginx Configuration
