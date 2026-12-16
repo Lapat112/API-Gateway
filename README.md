@@ -94,13 +94,21 @@ The following steps describe the system workflow when a Client sends a Request:
 
 Install the required project dependencies.
 
+**Install Dependencies**
+
 ```bash
-npm install
+npm install express express-rate-limit cors helmet
+```
+
+**Install TypeScript Type Definitions**
+
+```bash
+npm install -D @types/express @types/cors
 ```
 
 ## Running the API Gateway
 
-Use the following command to start all three API Gateway Servers.
+Use the following command to start all 3 API Gateway Servers.
 
 ```bash
 npm run APIgateway
