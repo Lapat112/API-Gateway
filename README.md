@@ -4,6 +4,8 @@ API Gateway serves as a central component for receiving and managing Requests fr
 
 The system is designed to work with **Nginx Load Balancer**, using three API Gateway Servers that simulate separate servers (Simulated Servers) running independently through Ports 8001, 8002, and 8003, respectively. This allows testing of Request distribution from Nginx to each API Gateway Server and supports testing multi-server operations, as well as exploring future system scalability.
 
+Next.js monitoring dashboard for checking the status of the three API Gateway servers—specifically, identifying active servers and any servers .
+
 ## System Architecture
 
 The system architecture is designed with Nginx acting as a Load Balancer, while API Gateway serves as an intermediary for managing Requests before forwarding them to Backend Services.
@@ -106,6 +108,10 @@ npm install express express-rate-limit cors helmet
 npm install -D @types/express @types/cors
 ```
 
+**Install Next.js**
+
+```npm install next react react-dom```
+
 ## Running the API Gateway
 
 Use the following command to start all 3 API Gateway Servers.
@@ -115,6 +121,16 @@ npm run APIgateway
 ```
 
 The system starts all three Gateway Instances through the Script defined in `package.json`.
+
+**Run Next.js**
+```bash
+npm run dev
+```
+
+**Run Nginx**
+```bash
+start nginx
+```
 
 ## Nginx Configuration
 
